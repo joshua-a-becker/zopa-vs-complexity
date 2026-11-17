@@ -19,29 +19,23 @@ factors:
         - value: 600
     - name: roleDataURL
       values:
-        - value: https://raw.githubusercontent.com/SamQuinto/Describing-Search-in-Negotiations/refs/heads/main/shared_office_3p_easy.json
-        - value: https://raw.githubusercontent.com/SamQuinto/Describing-Search-in-Negotiations/refs/heads/main/shared_office_3p_hard.json
+        - value: https://raw.githubusercontent.com/SamQuinto/Search-Complexity/main/study3_experiment/study3_low_search_complexity.json
+        - value: https://raw.githubusercontent.com/SamQuinto/Search-Complexity/main/study3_experiment/study3_high_search_complexity.json
     - name: noAgreementEndingMessage
       values:
-        - value: 'You did not reach an agreement. You will receive the base payment in full, but your bonus payment is £0. To complete the task and claim your payment, please click <a href="https://app.prolific.com/submissions/complete?cc=C1G07N5A" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to be redirected to Prolific. There is no need to contact the researcher. '
-        - value: no agreement ending message <b>goes</b> here
-    - name: noGameEndingMessage
-      values:
-        - value: 'We’re sorry, but we were unable to match you with other participants in time (or in a rare occasion) you were disconnected due to an internal server error. Rather than rejecting your submission, we want to pay you for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=C81W2SUC" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
-        - value: No game assigned endign message <b>goes</b> here
+        - value: 'The negotiation ended without an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C5Y5KUL4" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific. There is no need to contact the researcher.'
     - name: yesAgreementEndingMessage
       values:
-        - value: 'You have successfully reached an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C83N47RI" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific and claim your bonus payment. There is no need to contact the researcher. '
-        - value: yes agreement ending message <b>goes</b> here
+        - value: 'You have successfully reached an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C5Y5KUL4" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific and claim your bonus payment. There is no need to contact the researcher.'
+    - name: noGameEndingMessage
+      values:
+        - value: 'We’re sorry, but we were unable to match you with other participants in time or an internal server error disconnected you. We want to pay you for your time. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
     - name: batchFullEndingMessage
       values:
-        - value: 'Unfortunately, there are too many people interested in the study and all study slots have been taken for now. Rather than rejecting your submission, we want to pay you partially for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CNUVAKO5" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
-        - value: Batch full ending message <b>goes</b> here
-        - value: 'Unfortunately, there are too many people interested in the study and all study slots have been taken for now. Rather than rejecting your submission, we want to pay you partially for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=C1BWSJJL" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
+        - value: 'All study slots have been filled for now. We want to pay you partially for your time. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
     - name: gameTerminatedEndingMessage
       values:
-        - value: 'The game ended prematurely because the study window ended or an error occurred. Rather than rejecting your submission, we want to pay you partially for the time and work you have completed, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CYHATDNN" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher.'
-        - value: 'The game ended prematurely because the study window ended or an error occurred. Rather than rejecting your submission, we want to pay you partially for the time and work you have completed, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CYHATDNN" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher..'
+        - value: 'The negotiation ended early because the study window closed or an error occurred. We want to pay you partially for the time and work you completed. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
     - name: negotiateTime
       values:
         - value: 100000
@@ -52,26 +46,27 @@ factors:
         - value: 400
         - value: 900
         - value: 7200
+        - value: 3600
 treatments:
     - name: 3-party-easy
       factors:
-        batchFullEndingMessage: 'Unfortunately, there are too many people interested in the study and all study slots have been taken for now. Rather than rejecting your submission, we want to pay you partially for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CNUVAKO5" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
-        gameTerminatedEndingMessage: 'The game ended prematurely because the study window ended or an error occurred. Rather than rejecting your submission, we want to pay you partially for the time and work you have completed, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CYHATDNN" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher.'
-        negotiateTime: 7200
-        noAgreementEndingMessage: 'You did not reach an agreement. You will receive the base payment in full, but your bonus payment is £0. To complete the task and claim your payment, please click <a href="https://app.prolific.com/submissions/complete?cc=C1G07N5A" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to be redirected to Prolific. There is no need to contact the researcher. '
-        noGameEndingMessage: 'We’re sorry, but we were unable to match you with other participants in time (or in a rare occasion) you were disconnected due to an internal server error. Rather than rejecting your submission, we want to pay you for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=C81W2SUC" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
+        batchFullEndingMessage: 'All study slots have been filled for now. We want to pay you partially for your time. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
+        gameTerminatedEndingMessage: 'The negotiation ended early because the study window closed or an error occurred. We want to pay you partially for the time and work you completed. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
+        negotiateTime: 3600
+        noAgreementEndingMessage: 'The negotiation ended without an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C5Y5KUL4" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific. There is no need to contact the researcher.'
+        noGameEndingMessage: 'We’re sorry, but we were unable to match you with other participants in time or an internal server error disconnected you. We want to pay you for your time. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
         playerCount: 3
         readRoleTime: 300
-        roleDataURL: https://raw.githubusercontent.com/SamQuinto/Describing-Search-in-Negotiations/refs/heads/main/shared_office_3p_easy.json
-        yesAgreementEndingMessage: 'You have successfully reached an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C83N47RI" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific and claim your bonus payment. There is no need to contact the researcher. '
+        roleDataURL: https://raw.githubusercontent.com/SamQuinto/Search-Complexity/main/study3_experiment/study3_low_search_complexity.json
+        yesAgreementEndingMessage: 'You have successfully reached an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C5Y5KUL4" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific and claim your bonus payment. There is no need to contact the researcher.'
     - name: 3-party-hard
       factors:
-        batchFullEndingMessage: 'Unfortunately, there are too many people interested in the study and all study slots have been taken for now. Rather than rejecting your submission, we want to pay you partially for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CNUVAKO5" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
-        gameTerminatedEndingMessage: 'The game ended prematurely because the study window ended or an error occurred. Rather than rejecting your submission, we want to pay you partially for the time and work you have completed, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=CYHATDNN" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher.'
-        negotiateTime: 7200
-        noAgreementEndingMessage: 'You did not reach an agreement. You will receive the base payment in full, but your bonus payment is £0. To complete the task and claim your payment, please click <a href="https://app.prolific.com/submissions/complete?cc=C1G07N5A" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to be redirected to Prolific. There is no need to contact the researcher. '
-        noGameEndingMessage: 'We’re sorry, but we were unable to match you with other participants in time (or in a rare occasion) you were disconnected due to an internal server error. Rather than rejecting your submission, we want to pay you for your time, so we kindly ask that you return the study on Prolific by clicking <a href="https://app.prolific.com/submissions/complete?cc=C81W2SUC" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a>. There is no need to contact the researcher. '
+        batchFullEndingMessage: 'All study slots have been filled for now. We want to pay you partially for your time. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
+        gameTerminatedEndingMessage: 'The negotiation ended early because the study window closed or an error occurred. We want to pay you partially for the time and work you completed. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
+        negotiateTime: 3600
+        noAgreementEndingMessage: 'The negotiation ended without an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C5Y5KUL4" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific. There is no need to contact the researcher.'
+        noGameEndingMessage: 'We’re sorry, but we were unable to match you with other participants in time or an internal server error disconnected you. We want to pay you for your time. Please click <a href="https://app.prolific.com/submissions/complete?cc=CB0H6BS7" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to return the study on Prolific. There is no need to contact the researcher.'
         playerCount: 3
         readRoleTime: 300
-        roleDataURL: https://raw.githubusercontent.com/SamQuinto/Describing-Search-in-Negotiations/refs/heads/main/shared_office_3p_hard.json
-        yesAgreementEndingMessage: 'You have successfully reached an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C83N47RI" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific and claim your bonus payment. There is no need to contact the researcher. '
+        roleDataURL: https://raw.githubusercontent.com/SamQuinto/Search-Complexity/main/study3_experiment/study3_high_search_complexity.json
+        yesAgreementEndingMessage: 'You have successfully reached an agreement. Please click <a href="https://app.prolific.com/submissions/complete?cc=C5Y5KUL4" style="color: blue; text-decoration: underline; font-weight: bold;">this link</a> to complete the task on Prolific and claim your bonus payment. There is no need to contact the researcher.'

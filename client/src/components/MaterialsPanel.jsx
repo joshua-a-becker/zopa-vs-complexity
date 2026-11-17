@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { RoleNotesCard } from "./RoleNotesCard";
+import { usePendingCardAlert, PendingProposalAlert } from "./PendingProposalAlert";
 import { CheckboxCalculator, ProposalItems, pointsOf as scoresheetPoints, voteColor as voteColorFor } from "./CheckboxCalculator";
 import { usePlayer, useStage, useRound, useGame } from "@empirica/core/player/classic/react";
 
@@ -277,16 +278,24 @@ export function MaterialsPanel({
   );
 
   const isOwnPending = pendingProposal?.submittedBy === player.id;
+  // A proposal this player still has to vote on.
+  const needsMyVote = !!pendingProposal && !isOwnPending && !pendingProposal.initialVotes[player.id];
+
+  // Bouncing "New proposal" button while that card is partly/fully off screen.
+  const pendingAlert = usePendingCardAlert(needsMyVote, pendingProposal?.id);
 
   return (
     <div className="w-full min-h-screen bg-gray-300 p-6 pb-16 relative">
       {/* Bottom fade overlay */}
       <div className="fixed left-0 bottom-0 w-[85%] h-12 bg-gradient-to-t from-gray-300 to-transparent pointer-events-none z-10"></div>
 
+      {/* New-proposal alert (see PendingProposalAlert.jsx) */}
+      <PendingProposalAlert {...pendingAlert} />
+
       {/* Two columns: role/notes/instructions on the left, proposals on the
           right. No inner scroll boxes: the whole page scrolls as one. */}
       <div className="flex gap-4 items-start">
-        <div className="w-1/2 min-w-0">
+        <div className="w-[44%] shrink-0 min-w-0">
           <RoleNotesCard
             roleNarrative={roleNarrative}
             instructions={instructions}
@@ -295,7 +304,7 @@ export function MaterialsPanel({
         </div>
 
         {/* Proposals column */}
-        <div ref={proposalsColumnRef} className="w-1/2 min-w-0 scroll-mt-6">
+        <div ref={proposalsColumnRef} className="flex-1 min-w-0 scroll-mt-6">
           <div className="space-y-4">
             {/* BATNA Card */}
             {(roleBATNA || roleRP !== undefined) && (
@@ -346,8 +355,9 @@ export function MaterialsPanel({
             {/* Pending Proposal */}
             {pendingProposal ? (
               <div
+                ref={pendingAlert.cardRef}
                 onClick={() => setWiggleStoppedId(pendingProposal.id)}
-                className={`bg-white rounded-lg shadow-md p-6 ${
+                className={`bg-white rounded-lg shadow-md p-6 scroll-mt-6 ${
                   isOwnPending || pendingProposal.initialVotes[player.id] || wiggleStoppedId === pendingProposal.id ? "" : "animate-wiggle"
                 }`}
               >

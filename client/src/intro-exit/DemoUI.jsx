@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { RoleNotesCard } from "../components/RoleNotesCard";
+import { usePendingCardAlert, PendingProposalAlert } from "../components/PendingProposalAlert";
 import { CheckboxCalculator, ProposalItems, pointsOf, voteColor } from "../components/CheckboxCalculator";
 
 /**
@@ -29,6 +30,10 @@ export function DemoUI({
 
   const playerCount = 3; // Hardcoded for demo
   const pendingProposal = displayData.currentProposal;
+  // The scripted player's proposal is the one the user has to vote on.
+  const needsMyVote = !!pendingProposal && !pendingProposal.isUserProposal;
+  // Bouncing "New proposal" button while that card is partly/fully off screen.
+  const pendingAlert = usePendingCardAlert(needsMyVote, pendingProposal?.id);
 
   // Handle proposal submission
   const handleSubmitProposal = () => {
@@ -95,9 +100,12 @@ export function DemoUI({
         {/* Bottom fade overlay */}
         <div className="fixed left-0 bottom-0 w-[85%] h-12 bg-gradient-to-t from-gray-300 to-transparent pointer-events-none z-10"></div>
 
+        {/* New-proposal alert (see PendingProposalAlert.jsx) */}
+        <PendingProposalAlert {...pendingAlert} />
+
         {/* Two columns, as in the real negotiation. No inner scroll boxes: the whole page scrolls. */}
         <div className="flex gap-4 items-start">
-          <div className="w-1/2 min-w-0">
+          <div className="w-[44%] shrink-0 min-w-0">
             <RoleNotesCard
               roleNarrative={roleNarrative}
               instructions={instructions}
@@ -106,7 +114,7 @@ export function DemoUI({
           </div>
 
           {/* Proposals column */}
-          <div ref={proposalsColumnRef} className="w-1/2 min-w-0 scroll-mt-6">
+          <div ref={proposalsColumnRef} className="flex-1 min-w-0 scroll-mt-6">
             <div className="space-y-4">
               {/* BATNA Card */}
               {(roleBATNA || roleRP !== undefined) && (
@@ -162,7 +170,10 @@ export function DemoUI({
 
               {/* Current Proposal to vote on */}
               {pendingProposal ? (
-                <div className={`bg-white rounded-lg shadow-md p-6 ${pendingProposal.isUserProposal ? "" : "animate-wiggle"}`}>
+                <div
+                  ref={pendingAlert.cardRef}
+                  className={`bg-white rounded-lg shadow-md p-6 scroll-mt-6 ${pendingProposal.isUserProposal ? "" : "animate-wiggle"}`}
+                >
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <h3 className="text-xl font-bold text-gray-900">Current Proposal</h3>
                     {pendingProposal.isUserProposal ? (

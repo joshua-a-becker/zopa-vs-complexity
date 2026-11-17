@@ -20,6 +20,19 @@ body {
   animation: none;
 }
 
+/* Pop-up: slides in from below the window with an overshoot, once. Used on a
+   wrapper around an element that itself runs animate-bounce. */
+@keyframes pop-up {
+  0% { transform: translate(-50%, 200%); opacity: 0; }
+  60% { transform: translate(-50%, -20%); opacity: 1; }
+  80% { transform: translate(-50%, 6%); }
+  100% { transform: translate(-50%, 0); }
+}
+
+.animate-pop-up {
+  animation: pop-up 0.6s ease-out both;
+}
+
 @layer utilities {
   /* Chrome, Safari, Edge, Opera */
   input.number-arrows-none::-webkit-outer-spin-button,

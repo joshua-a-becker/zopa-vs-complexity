@@ -1,26 +1,27 @@
 #!/bin/bash
-
-# Caddy HTTPS Setup Script
-# Run this ON the server (157.245.212.151)
-
+# Caddy HTTPS Setup Script — run locally; executes on the remote server
 set -e
 
+source ./server_settings.sh
+
+ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no "$REMOTE_USER@$IP_ADDRESS" "sudo bash -s" << 'REMOTE'
+set -e
 echo "Updating Caddy reverse proxy..."
 
-# Create Caddyfile
 cat > /etc/caddy/Caddyfile << 'EOF'
 challenge.negotiation.education {
     reverse_proxy localhost:3000
 }
-platform.negotiation.education {
+negotiation.socialscience.app {
     reverse_proxy localhost:3000
 }
 EOF
 
 cat /etc/caddy/Caddyfile
 
-# Reload Caddy
-systemctl reload caddy
 systemctl enable caddy
+systemctl reload caddy || systemctl restart caddy
+systemctl status caddy --no-pager
 
 echo "Caddy update completed!"
+REMOTE

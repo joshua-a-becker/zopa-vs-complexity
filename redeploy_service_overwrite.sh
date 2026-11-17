@@ -1,26 +1,27 @@
 #!/bin/bash
-
-# Empirica Deployment Script
-# Hard-coded for this project
-
-# copy treatments
-
-
+# Caddy HTTPS Setup Script — run locally; executes on the remote server
+set -e
 
 source ./server_settings.sh
 
+ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no "$REMOTE_USER@$IP_ADDRESS" "sudo bash -s" << 'REMOTE'
+set -e
+echo "Updating Caddy reverse proxy..."
 
-# scp -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no "$REMOTE_USER@$IP_ADDRESS:/root/.empirica/treatments.yaml" .empirica/treatments.yaml
+cat > /etc/caddy/Caddyfile << 'EOF'
+challenge.negotiation.education {
+    reverse_proxy localhost:3000
+}
+negotiation.socialscience.app {
+    reverse_proxy localhost:3000
+}
+EOF
 
-set -e  # Exit on any error
+cat /etc/caddy/Caddyfile
 
-echo "Deploying to $IP_ADDRESS..."
+systemctl enable caddy
+systemctl reload caddy || systemctl restart caddy
+systemctl status caddy --no-pager
 
-# Bundle the application
-empirica bundle
-
-# Transfer bundle to server
-scp -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no "$BUNDLE_FILENAME" "$REMOTE_USER@$IP_ADDRESS:~/"
-
-# restart service
-ssh -i "$SSH_KEY_PATH" -o StrictHostKeyChecking=no "$REMOTE_USER@$IP_ADDRESS" "sudo systemctl restart empirica && sudo systemctl status empirica"
+echo "Caddy update completed!"
+REMOTE
