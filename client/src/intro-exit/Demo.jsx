@@ -25,7 +25,7 @@ import {
  * - MAKE_PROPOSAL_2: User modifies and resubmits
  * - SHOW_COMPUTER_PROPOSAL: Show modal about computer's proposal
  * - VOTE_ON_COMPUTER: User votes on computer's proposal (must accept)
- * - FINALIZE: User finalizes the deal
+ * - FINALIZE: Everyone accepted; countdown runs, then the demo ends
  * - COMPLETE: Demo complete, show completion modal
  */
 
@@ -95,12 +95,6 @@ const MODALS = {
     emoji: "⚠️",
     title: "Please Vote Yes",
     message: "Normally you could vote no. For now, please vote yes to end the demo.",
-    buttonText: "OK"
-  },
-  PLEASE_FINALIZE: {
-    emoji: "⚠️",
-    title: "Please Vote Finalize",
-    message: "Normally you could keep discussing. For now, please finalize to end the demo.",
     buttonText: "OK"
   },
   COMPLETE: {
@@ -176,7 +170,6 @@ export function Demo({ next }) {
       case "PROPOSAL_FAILED": return MODALS.PROPOSAL_FAILED;
       case "COMPUTER_PROPOSAL": return MODALS.COMPUTER_PROPOSAL;
       case "PLEASE_VOTE_YES": return MODALS.PLEASE_VOTE_YES;
-      case "PLEASE_FINALIZE": return MODALS.PLEASE_FINALIZE;
       case "COMPLETE": return MODALS.COMPLETE;
       default: return null;
     }
@@ -208,7 +201,7 @@ export function Demo({ next }) {
     } else if (currentModal === "COMPLETE") {
       next();
     }
-    // For PLEASE_VOTE_YES and PLEASE_FINALIZE, just close
+    // For PLEASE_VOTE_YES, just close
   };
 
   // Handle proposal submission
@@ -307,19 +300,12 @@ export function Demo({ next }) {
     }
   };
 
-  // Handle finalize vote
-  const handleFinalizeVote = (decision) => {
+  // Agreement countdown finished: demo complete
+  const handleAgreementEnd = () => {
     if (state === STATES.FINALIZE) {
-      if (decision === "continue") {
-        // Must finalize - show warning
-        setCurrentModal("PLEASE_FINALIZE");
-        setShowModal(true);
-      } else {
-        // Finalized - demo complete
-        saveState(STATES.COMPLETE);
-        setCurrentModal("COMPLETE");
-        setShowModal(true);
-      }
+      saveState(STATES.COMPLETE);
+      setCurrentModal("COMPLETE");
+      setShowModal(true);
     }
   };
 
@@ -409,6 +395,8 @@ export function Demo({ next }) {
       } else if (state === STATES.FINALIZE) {
         data.showFinalize = true;
         data.acceptedProposal = data.computerProposal;
+        // Keep the agreed proposal visible in history behind the countdown modal
+        data.proposals.push(data.computerProposal);
       }
     }
 
@@ -431,7 +419,7 @@ export function Demo({ next }) {
           displayData={displayData}
           onProposalSubmit={handleProposalSubmit}
           onVote={handleVote}
-          onFinalizeVote={handleFinalizeVote}
+          onAgreementEnd={handleAgreementEnd}
           onModify={handleModify}
         />
       </div>

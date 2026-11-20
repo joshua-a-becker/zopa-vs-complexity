@@ -8,6 +8,9 @@ const QUIT_COUNTDOWN_SECONDS = 15;
 // Extra time non-initiators wait past zero before force-ending the game themselves,
 // covering clock skew between clients and an initiator who disconnected mid-countdown.
 const QUIT_GRACE_SECONDS = 5;
+// Once everyone accepts a proposal, every client counts down from the shared
+// agreedAt timestamp and submits the stage at zero, so all players leave together.
+const AGREEMENT_COUNTDOWN_SECONDS = 15;
 
 export function MaterialsPanel({
   roleName,
@@ -23,7 +26,8 @@ export function MaterialsPanel({
   const { playerCount } = game.get("treatment");
   const tips = game.get("tips") || "";
   const [selectedOptions, setSelectedOptions] = useState({});
-  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
+  const [agreeSecondsLeft, setAgreeSecondsLeft] = useState(AGREEMENT_COUNTDOWN_SECONDS);
+  const agreementSeenAt = useRef(null); // fallback if agreedAt is missing
   const [showNegativePointsModal, setShowNegativePointsModal] = useState(false);
   const [showBlankProposalModal, setShowBlankProposalModal] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
@@ -41,76 +45,50 @@ export function MaterialsPanel({
   const currentProposal = history.length > 0 ? history[history.length - 1] : null;
 
   // Compute proposal state from vote counts (derived state, no useEffect needed)
-  let proposalState = "none"; // "none" | "collecting-initial" | "collecting-final" | "complete"
+  let proposalState = "none"; // "none" | "collecting-initial" | "complete"
 
   if (currentProposal) {
     const initialVoteCount = Object.keys(currentProposal.initialVotes).length;
 
-    if (initialVoteCount < playerCount) {
-      proposalState = "collecting-initial";
-    } else {
-      const rejectCount = Object.values(currentProposal.initialVotes).filter(v => v === "reject").length;
-
-      if (rejectCount >= 1) {
-        proposalState = "complete"; // Failed at initial stage
-      } else {
-        // All accepted, check final votes
-        const finalVoteCount = Object.keys(currentProposal.finalVotes).length;
-
-        if (finalVoteCount < playerCount) {
-          proposalState = "collecting-final";
-        } else {
-          proposalState = "complete"; // Either finalized or failed at ratification
-        }
-      }
-    }
+    // Once everyone has voted it's complete: failed (any reject) or agreed (all accept).
+    proposalState = initialVoteCount < playerCount ? "collecting-initial" : "complete";
   }
 
   // Determine what to show
   const pendingProposal = proposalState === "collecting-initial" ? currentProposal : null;
 
-  // Determine if we should show the finalize modal (persist even after voting completes)
-  let acceptedPendingProposal = null;
-  if (currentProposal) {
-    const allInitialAccept = Object.keys(currentProposal.initialVotes).length === playerCount &&
-                            Object.values(currentProposal.initialVotes).every(v => v === "accept");
-
-    if (allInitialAccept) {
-      const finalVoteCount = Object.keys(currentProposal.finalVotes).length;
-      const allFinalize = finalVoteCount === playerCount &&
-                         Object.values(currentProposal.finalVotes).every(v => v === "finalize");
-      const hasPlayerDismissed = currentProposal.modalDismissed?.[player.id];
-
-      // Show modal if:
-      // - Still collecting final votes, OR
-      // - Voting complete but not unanimous finalize AND player hasn't dismissed
-      if (finalVoteCount < playerCount || (!allFinalize && !hasPlayerDismissed)) {
-        acceptedPendingProposal = currentProposal;
-      }
-    }
-  }
+  // A proposal everyone accepted is the deal: show the countdown modal.
+  const agreedProposal = currentProposal &&
+    Object.keys(currentProposal.initialVotes).length === playerCount &&
+    Object.values(currentProposal.initialVotes).every(v => v === "accept")
+      ? currentProposal
+      : null;
 
   const allHistoryProposals = proposalState === "none" || proposalState === "complete" ? history : history.slice(0, -1);
 
-  // Auto-show finalize modal when acceptedPendingProposal exists and player hasn't voted
+  // Agreement countdown: each client counts down locally from agreedAt and
+  // submits its own stage at zero.
   useEffect(() => {
-    if (acceptedPendingProposal && !acceptedPendingProposal.finalVotes[player.id] && !showFinalizeModal) {
-      setShowFinalizeModal(true);
+    if (!agreedProposal) {
+      agreementSeenAt.current = null;
+      setAgreeSecondsLeft(AGREEMENT_COUNTDOWN_SECONDS);
+      return;
     }
-  }, [acceptedPendingProposal?.id, player.id, showFinalizeModal]);
+    if (!agreementSeenAt.current) agreementSeenAt.current = Date.now();
+    const startedAt = agreedProposal.agreedAt || agreementSeenAt.current;
 
-  // Check if everyone voted to finalize and submit for this player
-  useEffect(() => {
-    if (currentProposal) {
-      const finalVoteCount = Object.keys(currentProposal.finalVotes).length;
-      if (finalVoteCount === playerCount) {
-        const allFinalize = Object.values(currentProposal.finalVotes).every(v => v === "finalize");
-        if (allFinalize) {
-          player.stage.set("submit", true);
-        }
+    const tick = () => {
+      const elapsed = (Date.now() - startedAt) / 1000;
+      const remaining = Math.max(0, AGREEMENT_COUNTDOWN_SECONDS - Math.floor(elapsed));
+      setAgreeSecondsLeft(remaining);
+      if (remaining === 0 && !player.stage.get("submit")) {
+        player.stage.set("submit", true);
       }
-    }
-  }, [currentProposal?.finalVotes, playerCount, player]);
+    };
+    tick();
+    const interval = setInterval(tick, 250);
+    return () => clearInterval(interval);
+  }, [agreedProposal?.id, agreedProposal?.agreedAt, player.id]);
 
   // Quit countdown: driven by shared game state so every participant sees it.
   // Each client counts down locally from quitRequest.startedAt — no per-second server writes.
@@ -147,6 +125,8 @@ export function MaterialsPanel({
 
   // Handle proposal submission
   const handleSubmitProposal = () => {
+    if (agreedProposal) return; // deal already reached; game is ending
+
     // Check if at least one item is selected (at least one category has option 0)
     const hasAtLeastOneItem = Object.values(selectedOptions).some(optionIdx => optionIdx === 0);
 
@@ -172,8 +152,6 @@ export function MaterialsPanel({
       // Submitting counts as the proposer's Accept vote: people never vote on
       // their own proposal (as in creative-negotiation / workshop-app).
       initialVotes: { [player.id]: "accept" },
-      finalVotes: {},
-      modalDismissed: {}
     };
     round.set("proposalHistory", [...history, newProposal]);
 
@@ -207,6 +185,13 @@ export function MaterialsPanel({
 
     // Update initial vote
     proposal.initialVotes[player.id] = vote;
+
+    // If this vote completes a unanimous accept, stamp the start of the
+    // shared end-of-game countdown.
+    const votes = Object.values(proposal.initialVotes);
+    if (votes.length === playerCount && votes.every(v => v === "accept")) {
+      proposal.agreedAt = Date.now();
+    }
     round.set("proposalHistory", updatedHistory);
   };
 
@@ -217,36 +202,6 @@ export function MaterialsPanel({
 
     // The calculator sits near the top of the proposals column.
     proposalsColumnRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  // Handle finalize decision (finalize or continue)
-  const handleFinalizeVote = (proposalId, decision) => {
-    const updatedHistory = [...history];
-    const proposal = updatedHistory.find(p => p.id === proposalId);
-
-    if (!proposal) return;
-
-    // Update final vote
-    proposal.finalVotes[player.id] = decision;
-
-    round.set("proposalHistory", updatedHistory);
-    // useEffect will handle stage submission if everyone votes to finalize
-  };
-
-  // Handle dismissing the finalize modal
-  const handleDismissModal = (proposalId) => {
-    const updatedHistory = [...history];
-    const proposal = updatedHistory.find(p => p.id === proposalId);
-
-    if (!proposal) return;
-
-    if (!proposal.modalDismissed) {
-      proposal.modalDismissed = {};
-    }
-    proposal.modalDismissed[player.id] = true;
-
-    round.set("proposalHistory", updatedHistory);
-    setShowFinalizeModal(false);
   };
 
   // Instructions content (no counterpart in creative-negotiation; kept as a tab
@@ -502,106 +457,31 @@ export function MaterialsPanel({
         </div>
       </div>
 
-      {/* Finalize Modal - Popup */}
-      {showFinalizeModal && acceptedPendingProposal && (
+      {/* Agreement Modal - everyone accepted; game ends when the countdown hits 0 */}
+      {agreedProposal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full mx-4">
-            {/* Calculate points for this player */}
-            {(() => {
-              const proposalPoints = Object.entries(roleScoresheet).reduce((sum, [category]) => {
-                const optionIdx = acceptedPendingProposal.options[category] ?? 1;
-                return sum + (roleScoresheet[category]?.[optionIdx]?.score || 0);
-              }, 0);
+            <div className="text-center mb-6">
+              <h3 className="text-3xl font-bold text-green-700 mb-3">
+                🎉 Congratulations!
+              </h3>
+              <p className="text-lg text-gray-700 mb-2">
+                Everyone has accepted this proposal.
+              </p>
+            </div>
 
-              const finalVoteCount = Object.keys(acceptedPendingProposal.finalVotes).length;
-              const hasVoted = !!acceptedPendingProposal.finalVotes?.[player.id];
-              const allVoted = finalVoteCount === playerCount;
-              const allFinalize = allVoted && Object.values(acceptedPendingProposal.finalVotes).every(v => v === "finalize");
+            <div className="text-center mb-6 p-4 bg-green-50 rounded">
+              <p className="text-sm text-gray-600 mb-1">Your score with this proposal:</p>
+              <p className="text-4xl font-bold text-green-600">
+                {pointsOf(agreedProposal.options).toFixed(2)} points
+              </p>
+            </div>
 
-              // If player has voted, show waiting screen
-              if (hasVoted) {
-                return (
-                  <div>
-                    <div className="text-center mb-6">
-                      <div className="text-6xl mb-4">⏳</div>
-                      <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                        Waiting for other votes...
-                      </h3>
-                      <p className="text-lg text-gray-600 mb-4">
-                        {allVoted && !allFinalize ? (
-                          <span>Outcome: <span className="font-bold text-blue-700">Continue</span></span>
-                        ) : (
-                          <span>You voted: <span className="font-bold text-green-700">
-                            {acceptedPendingProposal.finalVotes[player.id] === "finalize" ? "Finalize" : "Continue"}
-                          </span></span>
-                        )}
-                      </p>
-                      <div className="text-center p-4 bg-gray-100 rounded">
-                        <p className="text-4xl font-bold text-blue-600 mb-2">
-                          {finalVoteCount}/{playerCount}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          players have voted
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Show close button if voting is complete but not unanimous */}
-                    {allVoted && !allFinalize && (
-                      <button
-                        onClick={() => handleDismissModal(acceptedPendingProposal.id)}
-                        className="w-full px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors font-semibold"
-                      >
-                        Close
-                      </button>
-                    )}
-                  </div>
-                );
-              }
-
-              // If player hasn't voted, show decision screen
-              return (
-                <div>
-                  <div className="text-center mb-6">
-                    <h3 className="text-3xl font-bold text-green-700 mb-3">
-                      🎉 Congratulations!
-                    </h3>
-                    <p className="text-lg text-gray-700 mb-2">
-                      Everyone has accepted this proposal.
-                    </p>
-                    <p className="text-md text-gray-600">
-                      Would you like to finalize this deal, or keep discussing?
-                    </p>
-                  </div>
-
-                  <div className="text-center mb-6 p-4 bg-green-50 rounded">
-                    <p className="text-sm text-gray-600 mb-1">Your score with this proposal:</p>
-                    <p className="text-4xl font-bold text-green-600">
-                      {proposalPoints.toFixed(2)} points
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-3">
-                    <button
-                      onClick={() => {
-                        handleFinalizeVote(acceptedPendingProposal.id, "finalize");
-                      }}
-                      className="w-full px-6 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-bold text-lg"
-                    >
-                      Finalize Deal
-                    </button>
-                    <button
-                      onClick={() => {
-                        handleFinalizeVote(acceptedPendingProposal.id, "continue");
-                      }}
-                      className="w-full px-6 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-bold text-lg"
-                    >
-                      Keep Discussing
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="text-center">
+              <p className="text-lg text-gray-700">This game will end in</p>
+              <p className="text-5xl font-bold text-gray-900 my-2">{agreeSecondsLeft}</p>
+              <p className="text-lg text-gray-700">seconds</p>
+            </div>
           </div>
         </div>
       )}
@@ -783,6 +663,9 @@ export function MaterialsPanel({
                 </p>
                 <p className="text-red-600 text-opacity-80 font-semibold">
                   To <strong>submit</strong> a proposal, click "Submit Proposal" in your calculator.
+                </p>              
+                <p>
+                  End the game at any time (e.g. if a player has left) by clicking 'quit.'  Quitting without agreement means 0 bonus payment.
                 </p>
               </div>
             </div>

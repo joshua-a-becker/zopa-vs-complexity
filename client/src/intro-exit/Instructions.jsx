@@ -21,7 +21,7 @@ export function Instructions({ next }) {
     <>You will be provided with a platform for <span className="font-bold">making and voting</span> on proposals. You may need to vote on many proposals to reach agreement.</>,
     <>You can make proposals, vote on others proposals, and modify proposals.</>,
     <>You can make, modify, and vote on <span className="font-bold">as many proposals as you need</span> to reach agreement.</>,
-    <>When a proposal passes with <span className="font-bold">100% yes votes</span>, you will have the option to finalize that proposal or keep looking for a better option.</>,
+    <>When a proposal passes with <span className="font-bold">100% yes votes</span>, the game will end <span className="font-bold">15 seconds later</span> with that proposal as the final deal.</>,
     <>You will now be provided with a demo, using a fictional roommate agreement to show how the app works.</>,
   ];
 

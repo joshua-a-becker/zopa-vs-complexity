@@ -13,19 +13,16 @@ Empirica.onRoundEnded(({ round }) => {
   const history = round.get("proposalHistory") || [];
   const finalProposal = history.length > 0 ? history[history.length - 1] : null;
 
-  // Check if agreement was reached (all players voted to finalize)
-  const finalVotes = finalProposal?.finalVotes || {};
+  // Agreement = the last proposal was accepted by every player.
+  const initialVotes = finalProposal?.initialVotes || {};
   const playerCount = game.get("treatment")?.playerCount || game.players.length;
-  const finalVoteCount = Object.keys(finalVotes).length;
-  const allFinalized = finalVoteCount === playerCount &&
-                      Object.values(finalVotes).every(vote => vote === "finalize");
-  const reachedAgreement = finalProposal && allFinalized;
+  const acceptCount = Object.values(initialVotes).filter(v => v === "accept").length;
+  const reachedAgreement = !!finalProposal && acceptCount === playerCount;
 
   console.log("onRoundEnded - Agreement check:", {
     historyLength: history.length,
-    finalVoteCount,
+    acceptCount,
     playerCount,
-    allFinalized,
     reachedAgreement
   });
 
@@ -34,7 +31,7 @@ Empirica.onRoundEnded(({ round }) => {
     let bonus = 0;
 
     if (reachedAgreement) {
-      // Calculate player's score from the finalized proposal
+      // Calculate player's score from the agreed proposal
       const roleScoresheet = player.get("roleScoresheet");
       const proposalOptions = finalProposal.options;
 

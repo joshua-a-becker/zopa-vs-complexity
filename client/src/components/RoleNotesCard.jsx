@@ -42,7 +42,7 @@ export function RoleNotesCard({ roleNarrative, instructions, notesAttribute = "n
           {onQuit && (
             <button
               onClick={onQuit}
-              className="px-4 py-2 rounded-lg text-base font-bold transition-all border border-gray-300 bg-gray-100 text-gray-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+              className="px-4 py-2 rounded-lg text-base font-bold transition-all border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 hover:border-red-300"
             >
               Quit
             </button>

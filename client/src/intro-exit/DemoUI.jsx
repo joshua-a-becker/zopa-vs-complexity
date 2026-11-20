@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { RoleNotesCard } from "../components/RoleNotesCard";
 import { usePendingCardAlert, PendingProposalAlert } from "../components/PendingProposalAlert";
 import { CheckboxCalculator, ProposalItems, pointsOf, voteColor } from "../components/CheckboxCalculator";
@@ -19,7 +19,7 @@ export function DemoUI({
   displayData,
   onProposalSubmit,
   onVote,
-  onFinalizeVote,
+  onAgreementEnd,
   onModify,
 }) {
   const proposalsColumnRef = useRef(null);
@@ -278,14 +278,13 @@ export function DemoUI({
           </div>
         </div>
 
-        {/* Finalize Modal */}
+        {/* Agreement Modal: counts down, then the demo ends (as in the real game) */}
         {displayData.showFinalize && displayData.acceptedProposal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full mx-4">
               <div className="text-center mb-6">
                 <h3 className="text-3xl font-bold text-green-700 mb-3">Congratulations!</h3>
                 <p className="text-lg text-gray-700 mb-2">Everyone has accepted this proposal.</p>
-                <p className="text-md text-gray-600">Would you like to finalize this deal, or keep discussing?</p>
               </div>
               <div className="text-center mb-6 p-4 bg-green-50 rounded">
                 <p className="text-sm text-gray-600 mb-1">Your score with this proposal:</p>
@@ -293,20 +292,7 @@ export function DemoUI({
                   {pointsOf(roleScoresheet, displayData.acceptedProposal.options).toFixed(2)} points
                 </p>
               </div>
-              <div className="flex flex-col gap-3">
-                <button
-                  onClick={() => onFinalizeVote("finalize")}
-                  className="w-full px-6 py-4 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-bold text-lg"
-                >
-                  Finalize Deal
-                </button>
-                <button
-                  onClick={() => onFinalizeVote("continue")}
-                  className="w-full px-6 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-bold text-lg"
-                >
-                  Keep Discussing
-                </button>
-              </div>
+              <AgreementCountdown onDone={onAgreementEnd} />
             </div>
           </div>
         )}
@@ -329,5 +315,26 @@ export function DemoUI({
         )}
       </div>
     </>
+  );
+}
+
+// Mirrors the real negotiation's end-of-game countdown after unanimous acceptance.
+const AGREEMENT_COUNTDOWN_SECONDS = 15;
+function AgreementCountdown({ onDone }) {
+  const [secondsLeft, setSecondsLeft] = useState(AGREEMENT_COUNTDOWN_SECONDS);
+  useEffect(() => {
+    if (secondsLeft <= 0) {
+      onDone();
+      return;
+    }
+    const t = setTimeout(() => setSecondsLeft(secondsLeft - 1), 1000);
+    return () => clearTimeout(t);
+  }, [secondsLeft]);
+  return (
+    <div className="text-center">
+      <p className="text-lg text-gray-700">This game will end in</p>
+      <p className="text-5xl font-bold text-gray-900 my-2">{secondsLeft}</p>
+      <p className="text-lg text-gray-700">seconds</p>
+    </div>
   );
 }
